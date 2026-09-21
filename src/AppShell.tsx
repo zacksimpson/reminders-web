@@ -151,6 +151,7 @@ export function AppShell({ user }: { user: User }) {
     <AddTaskPane
       uid={user.uid}
       lists={orderedLists}
+      tasks={tasks}
       settings={settings}
       onBack={middleBack}
       onCreated={(_taskId, listId) => dispatch({ type: "ADD_TASK_SAVED", listId })}
@@ -173,6 +174,7 @@ export function AppShell({ user }: { user: User }) {
     <TaskDetailPane
       uid={user.uid}
       lists={orderedLists}
+      tasks={tasks}
       settings={settings}
       detail={detail}
       task={detail.kind === "edit" ? tasks.find((t) => t.id === detail.taskId) ?? null : null}

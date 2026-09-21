@@ -1,5 +1,5 @@
 import { type FormEvent, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { ReminderList, RecurrenceUnit, Settings, Subtask } from "./lib/models";
+import type { ReminderList, RecurrenceUnit, Settings, Subtask, Task } from "./lib/models";
 import { useDragReorder } from "./lib/useDragReorder";
 import { generateId } from "./lib/remindersLogic";
 import { addTask } from "./lib/store";
@@ -62,6 +62,7 @@ const styles = {
 export function AddTaskPane({
   uid,
   lists,
+  tasks,
   settings,
   onBack,
   onCreated,
@@ -69,6 +70,7 @@ export function AddTaskPane({
 }: {
   uid: string;
   lists: ReminderList[];
+  tasks: Task[];
   settings: Settings;
   onBack?: () => void;
   onCreated: (taskId: string, listId: string) => void;
@@ -137,6 +139,7 @@ export function AddTaskPane({
       recurrence,
       subtasks,
       addPosition: settings.addPosition,
+      existingTasks: tasks,
     });
     setSaving(false);
 

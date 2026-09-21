@@ -100,7 +100,7 @@ export function ListsPane({
     if (e.key !== "Enter") return;
     const title = newTitle.trim();
     if (title) {
-      await addList(uid, title);
+      await addList(uid, title, lists.length);
     }
     setAdding(false);
     setNewTitle("");

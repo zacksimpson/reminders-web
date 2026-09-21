@@ -1,6 +1,6 @@
-import { sendEmailVerification, signOut } from "firebase/auth";
+import { sendEmailVerification } from "firebase/auth";
 import { useState } from "react";
-import { auth } from "./firebase";
+import { auth, signOutAndClearCache } from "./firebase";
 import { useLayoutTier } from "./useLayoutTier";
 
 const styles = {
@@ -101,7 +101,7 @@ export function VerifyEmailScreen({ onVerified }: { onVerified: () => void }) {
           </button>
         </div>
         <div style={styles.linkRow}>
-          <button type="button" style={{ ...styles.link, fontSize: "inherit" }} onClick={() => signOut(auth)}>
+          <button type="button" style={{ ...styles.link, fontSize: "inherit" }} onClick={signOutAndClearCache}>
             Sign out
           </button>
         </div>

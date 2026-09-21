@@ -94,6 +94,7 @@ const styles = {
 export function TaskDetailPane({
   uid,
   lists,
+  tasks,
   settings,
   detail,
   task,
@@ -105,6 +106,7 @@ export function TaskDetailPane({
 }: {
   uid: string;
   lists: ReminderList[];
+  tasks: Task[];
   settings: Settings;
   detail: DetailMode;
   task: Task | null;
@@ -144,6 +146,7 @@ export function TaskDetailPane({
       <NewTaskForm
         uid={uid}
         lists={lists}
+        tasks={tasks}
         settings={settings}
         defaultListId={defaultListId}
         defaultDate={defaultDate}
@@ -172,6 +175,7 @@ export function TaskDetailPane({
 function NewTaskForm({
   uid,
   lists,
+  tasks,
   settings,
   defaultListId,
   defaultDate,
@@ -180,6 +184,7 @@ function NewTaskForm({
 }: {
   uid: string;
   lists: ReminderList[];
+  tasks: Task[];
   settings: Settings;
   defaultListId: string;
   defaultDate?: string;
@@ -202,6 +207,7 @@ function NewTaskForm({
       listId: defaultListId,
       date: defaultDate,
       addPosition: settings.addPosition,
+      existingTasks: tasks,
     });
     onCreated(created.id);
   }

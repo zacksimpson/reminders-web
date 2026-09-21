@@ -10,6 +10,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
   onSnapshot,
   query,
   setDoc,
@@ -28,21 +29,18 @@ export function subscribeToLists(
   uid: string,
   cb: (lists: ReminderList[]) => void
 ) {
-  return onSnapshot(listsCol(uid), (snap) => {
+  // deleted rows are filtered server side so they are never read
+  return onSnapshot(query(listsCol(uid), where("deleted", "==", false)), (snap) => {
     const lists = snap.docs
       .map((d) => d.data() as ReminderList)
-      .filter((l) => !l.deleted)
       .sort((a, b) => a.order - b.order);
     cb(lists);
   });
 }
 
 export function subscribeToTasks(uid: string, cb: (tasks: Task[]) => void) {
-  return onSnapshot(tasksCol(uid), (snap) => {
-    const tasks = snap.docs
-      .map((d) => d.data() as Task)
-      .filter((t) => !t.deleted);
-    cb(tasks);
+  return onSnapshot(query(tasksCol(uid), where("deleted", "==", false)), (snap) => {
+    cb(snap.docs.map((d) => d.data() as Task));
   });
 }
 
@@ -70,7 +68,7 @@ export async function updateSettings(
 
 /** Creates the seed "Inbox" list the first time a user has none. */
 export async function ensureInboxList(uid: string): Promise<void> {
-  const existing = await getDocs(listsCol(uid));
+  const existing = await getDocs(query(listsCol(uid), limit(1)));
   if (!existing.empty) return;
   const now = Date.now();
   const inbox: ReminderList = {
@@ -84,14 +82,13 @@ export async function ensureInboxList(uid: string): Promise<void> {
   await setDoc(doc(listsCol(uid), inbox.id), inbox);
 }
 
-export async function addList(uid: string, title: string): Promise<void> {
-  const existing = await getDocs(listsCol(uid));
+export async function addList(uid: string, title: string, order: number): Promise<void> {
   const now = Date.now();
   const list: ReminderList = {
     id: generateId(),
     title,
     createdAt: now,
-    order: existing.size,
+    order,
     updatedAt: now,
     deleted: false,
   };
@@ -148,14 +145,12 @@ export async function addTask(
     recurrence?: Task["recurrence"];
     subtasks?: Task["subtasks"];
     addPosition: "top" | "bottom";
+    // the tasks already loaded in the app, used to place the new one
+    existingTasks: Task[];
   }
 ): Promise<Task> {
-  const existingInList = await getDocs(
-    query(tasksCol(uid), where("listId", "==", input.listId))
-  );
-  const activeOrders = existingInList.docs
-    .map((d) => d.data() as Task)
-    .filter((t) => !t.completed && !t.deleted)
+  const activeOrders = input.existingTasks
+    .filter((t) => t.listId === input.listId && !t.completed)
     .map((t) => t.order);
   const order =
     input.addPosition === "top"

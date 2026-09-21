@@ -1,7 +1,13 @@
 import { initializeApp } from "firebase/app";
 import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
-import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { getAuth, signOut } from "firebase/auth";
+import {
+  clearIndexedDbPersistence,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  terminate,
+} from "firebase/firestore";
 
 // Firebase web config is not a secret (access is enforced by Firestore
 // security rules + Firebase Auth, not by hiding this), but it still comes
@@ -40,4 +46,19 @@ if (recaptchaSiteKey) {
 }
 
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+// the local cache means a reload or a second tab only fetches what changed
+// instead of re-reading every document
+export const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+});
+
+/** signs out and wipes the local cache so the next person on this browser can't read it */
+export async function signOutAndClearCache() {
+  await signOut(auth);
+  try {
+    await terminate(db);
+    await clearIndexedDbPersistence(db);
+  } finally {
+    window.location.reload();
+  }
+}

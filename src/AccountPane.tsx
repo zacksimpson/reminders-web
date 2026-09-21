@@ -1,5 +1,4 @@
-import { signOut } from "firebase/auth";
-import { auth } from "./firebase";
+import { auth, signOutAndClearCache } from "./firebase";
 import { BackButton } from "./BackButton";
 import { ScrollPane } from "./ScrollPane";
 
@@ -53,7 +52,7 @@ export function AccountPane({
 
       {auth.currentUser?.email && <div style={styles.email}>Signed in as {auth.currentUser.email}</div>}
 
-      <button type="button" style={styles.signOutAction} onClick={() => signOut(auth)}>
+      <button type="button" style={styles.signOutAction} onClick={signOutAndClearCache}>
         SIGN OUT
       </button>
 
