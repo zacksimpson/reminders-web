@@ -18,7 +18,7 @@ import {
   where,
 } from "firebase/firestore";
 import { db } from "../firebase";
-import { getNextOccurrenceDate, generateId } from "./remindersLogic";
+import { getNextOccurrenceDate, generateId, nextOccurrenceId } from "./remindersLogic";
 import { DEFAULT_SETTINGS, type ReminderList, type Settings, type Task } from "./models";
 
 const listsCol = (uid: string) => collection(db, "users", uid, "lists");
@@ -219,8 +219,11 @@ export async function toggleTask(uid: string, task: Task): Promise<void> {
   });
   if (completed && task.date && task.recurrence) {
     const nextDate = getNextOccurrenceDate(task.date, task.recurrence);
+    // it may already exist from another device or an earlier completion
+    const nextRef = doc(tasksCol(uid), nextOccurrenceId(task.id));
+    if ((await getDoc(nextRef)).exists()) return;
     const next: Task = {
-      id: generateId(),
+      id: nextRef.id,
       title: task.title,
       listId: task.listId,
       date: nextDate,
@@ -233,7 +236,7 @@ export async function toggleTask(uid: string, task: Task): Promise<void> {
       updatedAt: now,
       deleted: false,
     };
-    await setDoc(doc(tasksCol(uid), next.id), stripUndefined(next));
+    await setDoc(nextRef, stripUndefined(next));
   }
 }
 

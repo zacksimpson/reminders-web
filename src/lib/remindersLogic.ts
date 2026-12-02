@@ -56,6 +56,13 @@ export function generateId(): string {
   return crypto.randomUUID();
 }
 
+/** id of the occurrence after `id`. the phone app uses the same rule, so both
+ *  devices completing one task end up with one follow-up instead of two. */
+export function nextOccurrenceId(id: string): string {
+  const match = /^(.+)_r(\d+)$/.exec(id);
+  return match ? `${match[1]}_r${Number(match[2]) + 1}` : `${id}_r2`;
+}
+
 /** Builds the next occurrence of a completed recurring task, or null if the
  *  task isn't dated+recurring. Caller is responsible for persisting it. */
 export function spawnNextOccurrence(task: Task): Task | null {
@@ -65,7 +72,7 @@ export function spawnNextOccurrence(task: Task): Task | null {
   const nextDate = getNextOccurrenceDate(task.date, task.recurrence);
   const now = Date.now();
   return {
-    id: generateId(),
+    id: nextOccurrenceId(task.id),
     title: task.title,
     listId: task.listId,
     date: nextDate,
