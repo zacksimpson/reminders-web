@@ -4,6 +4,7 @@ import { AppShell } from "./AppShell";
 import { AuthScreen } from "./AuthScreen";
 import { ConnectBackendPreview } from "./ConnectBackendPreview";
 import { auth } from "./firebase";
+import { PrivacyScreen } from "./PrivacyScreen";
 import { VerifyEmailScreen } from "./VerifyEmailScreen";
 
 // Accounts created before email verification existed were never asked to
@@ -22,6 +23,10 @@ function App() {
 
   if (window.location.pathname === "/connect-preview") {
     return <ConnectBackendPreview />;
+  }
+
+  if (window.location.pathname === "/privacy") {
+    return <PrivacyScreen />;
   }
 
   if (user === undefined) {

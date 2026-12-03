@@ -6,6 +6,7 @@ import {
 } from "firebase/auth";
 import { type FormEvent, useState } from "react";
 import { auth } from "./firebase";
+import { PrivacyDialog } from "./PrivacyDialog";
 import { useLayoutTier } from "./useLayoutTier";
 
 const styles = {
@@ -39,19 +40,14 @@ const styles = {
     letterSpacing: "0.15em",
     textAlign: "left" as const,
   },
-  linkRow: {
-    fontSize: 16,
-    lineHeight: 1.6,
-    marginTop: 16,
-  },
   link: {
     textDecoration: "underline",
     textUnderlineOffset: 3,
   },
-  toggle: {
+  links: {
     fontSize: 16,
     lineHeight: 1.6,
-    marginTop: 30,
+    marginTop: 34,
   },
   status: {
     fontSize: 16,
@@ -65,6 +61,18 @@ const styles = {
     marginTop: -10,
     marginBottom: 26,
   },
+  footer: {
+    display: "flex",
+    flexWrap: "wrap" as const,
+    gap: "8px 20px",
+    fontSize: 15,
+    color: "#888",
+  },
+  footerLink: {
+    color: "inherit",
+    textDecoration: "underline",
+    textUnderlineOffset: 3,
+  },
 };
 
 export function AuthScreen() {
@@ -77,6 +85,7 @@ export function AuthScreen() {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
 
   function switchMode(next: "signIn" | "signUp" | "forgotPassword") {
     setMode(next);
@@ -123,12 +132,17 @@ export function AuthScreen() {
       style={{
         minHeight: "100vh",
         display: "flex",
+        flexDirection: "column",
         alignItems: centered ? "center" : "stretch",
-        justifyContent: centered ? "center" : "flex-start",
       }}
     >
       <form
-        style={{ ...styles.page, padding: outerPadding, width: centered ? styles.page.maxWidth : "100%" }}
+        style={{
+          ...styles.page,
+          padding: outerPadding,
+          width: centered ? styles.page.maxWidth : "100%",
+          margin: centered ? "auto 0" : 0,
+        }}
         onSubmit={handleSubmit}
       >
         <div style={styles.title}>{title}</div>
@@ -159,49 +173,42 @@ export function AuthScreen() {
           </div>
         )}
 
-        {mode === "signIn" && (
-          <div style={styles.linkRow}>
-            <button
-              type="button"
-              style={{ ...styles.link, fontSize: "inherit" }}
-              onClick={() => switchMode("forgotPassword")}
-            >
-              Forgot password?
-            </button>
-          </div>
-        )}
-
         {status && <div style={styles.status}>{status}</div>}
         {error && <div style={styles.error}>{error}</div>}
 
-        <button style={{ ...styles.action, marginTop: 26 }} type="submit" disabled={busy}>
+        <button style={styles.action} type="submit" disabled={busy}>
           {actionLabel}
         </button>
 
-        <div style={styles.toggle}>
+        <div style={styles.links}>
           {mode === "signIn" && (
-            <>
-              Don't have an account?{" "}
+            <div style={{ marginBottom: 8 }}>
               <button
                 type="button"
                 style={{ ...styles.link, fontSize: "inherit" }}
-                onClick={() => switchMode("signUp")}
+                onClick={() => switchMode("forgotPassword")}
               >
-                Create one
+                Forgot password
               </button>
-            </>
+            </div>
+          )}
+          {mode === "signIn" && (
+            <button
+              type="button"
+              style={{ ...styles.link, fontSize: "inherit" }}
+              onClick={() => switchMode("signUp")}
+            >
+              Create account
+            </button>
           )}
           {mode === "signUp" && (
-            <>
-              Already have an account?{" "}
-              <button
-                type="button"
-                style={{ ...styles.link, fontSize: "inherit" }}
-                onClick={() => switchMode("signIn")}
-              >
-                Sign in
-              </button>
-            </>
+            <button
+              type="button"
+              style={{ ...styles.link, fontSize: "inherit" }}
+              onClick={() => switchMode("signIn")}
+            >
+              Sign in
+            </button>
           )}
           {mode === "forgotPassword" && (
             <button
@@ -214,6 +221,32 @@ export function AuthScreen() {
           )}
         </div>
       </form>
+
+      <footer
+        style={{
+          ...styles.footer,
+          width: centered ? styles.page.maxWidth : "100%",
+          marginTop: centered ? 0 : "auto",
+          padding: centered ? "24px 60px" : "24px",
+        }}
+      >
+        <span>Reminders Web is open source.</span>
+        <span style={{ display: "flex", gap: 20 }}>
+          <button type="button" style={{ ...styles.footerLink, fontSize: "inherit" }} onClick={() => setShowPrivacy(true)}>
+            Privacy
+          </button>
+          <a
+            href="https://github.com/zacksimpson/reminders-web"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={styles.footerLink}
+          >
+            GitHub
+          </a>
+        </span>
+      </footer>
+
+      {showPrivacy && <PrivacyDialog onClose={() => setShowPrivacy(false)} />}
     </div>
   );
 }
