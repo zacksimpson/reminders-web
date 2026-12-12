@@ -10,13 +10,14 @@ import {
   subscribeToSettings,
   subscribeToTasks,
 } from "./lib/store";
-import { appNavReducer, initialAppNavState, isShowingDetail } from "./appNav";
+import { appNavReducer, hasTaskDetail, initialAppNavState, isShowingDetail } from "./appNav";
 import { ListsPane } from "./ListsPane";
 import { ListOptionsPane } from "./ListOptionsPane";
 import { AddTaskPane } from "./AddTaskPane";
 import { TaskListPane } from "./TaskListPane";
 import { TaskDetailPane } from "./TaskDetailPane";
 import { TodayPane } from "./TodayPane";
+import { UpcomingPane } from "./UpcomingPane";
 import { SettingsPane } from "./SettingsPane";
 import { SettingsDetailPane } from "./SettingsDetailPane";
 import { AccountPane } from "./AccountPane";
@@ -88,8 +89,7 @@ export function AppShell({ user }: { user: User }) {
   // The detail pane pushes in as its own screen at both tablet and mobile.
   const detailBack = tier !== "desktop" ? () => dispatch({ type: "GO_BACK_FROM_DETAIL" }) : undefined;
 
-  const detail =
-    screen.section === "lists" || screen.section === "today" ? screen.detail : { kind: "none" as const };
+  const detail = hasTaskDetail(screen) ? screen.detail : { kind: "none" as const };
   const activeSetting = screen.section === "settings" ? screen.activeSetting : null;
   const activeTaskBehavior = screen.section === "settings" ? screen.activeTaskBehavior : null;
   const activeAccountAction = screen.section === "account" ? screen.activeAccountAction : null;
@@ -97,6 +97,7 @@ export function AppShell({ user }: { user: User }) {
   const listsPane = (
     <ListsPane
       lists={orderedLists}
+      listOrder={settings.listOrder}
       selectedListId={selectedListId}
       section={screen.section}
       onSelectSection={(section) => dispatch({ type: "SELECT_SECTION", section })}
@@ -120,6 +121,19 @@ export function AppShell({ user }: { user: User }) {
 
   const todayPane = (
     <TodayPane
+      uid={user.uid}
+      lists={orderedLists}
+      tasks={tasks}
+      showOverdue={settings.showOverdue}
+      selectedTaskId={detail.kind === "edit" ? detail.taskId : null}
+      onSelectTask={(taskId) => dispatch({ type: "OPEN_TASK", taskId })}
+      onAddTask={() => dispatch({ type: "OPEN_NEW_TASK" })}
+      onBack={middleBack}
+    />
+  );
+
+  const upcomingPane = (
+    <UpcomingPane
       uid={user.uid}
       lists={orderedLists}
       tasks={tasks}
@@ -162,13 +176,15 @@ export function AppShell({ user }: { user: User }) {
   const middlePane =
     screen.section === "today"
       ? todayPane
-      : screen.section === "settings"
-        ? settingsPane
-        : screen.section === "account"
-          ? accountPane
-          : screen.section === "add"
-            ? addTaskPane
-            : taskListPane;
+      : screen.section === "upcoming"
+        ? upcomingPane
+        : screen.section === "settings"
+          ? settingsPane
+          : screen.section === "account"
+            ? accountPane
+            : screen.section === "add"
+              ? addTaskPane
+              : taskListPane;
 
   const taskDetailPane = (
     <TaskDetailPane
@@ -179,11 +195,11 @@ export function AppShell({ user }: { user: User }) {
       detail={detail}
       task={detail.kind === "edit" ? tasks.find((t) => t.id === detail.taskId) ?? null : null}
       defaultListId={
-        screen.section === "today"
+        screen.section === "today" || screen.section === "upcoming"
           ? settings.defaultListId
           : (selectedListId ?? orderedLists[0]?.id ?? "inbox")
       }
-      defaultDate={screen.section === "today" ? getTodayStr() : undefined}
+      defaultDate={screen.section === "today" || screen.section === "upcoming" ? getTodayStr() : undefined}
       onTaskCreated={(taskId) => dispatch({ type: "TASK_CREATED", taskId })}
       onClose={() => dispatch({ type: "GO_BACK_FROM_DETAIL" })}
       onBack={detailBack}
