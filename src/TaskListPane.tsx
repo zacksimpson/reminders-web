@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReminderList, Task } from "./lib/models";
-import { formatDate, formatTime, isOverdue } from "./lib/dateTime";
+import { formatDate, formatDisplayDate, formatTime, isOverdue } from "./lib/dateTime";
 import { isTypingTarget } from "./lib/keyboardUtils";
 import { applyOrder } from "./lib/ordering";
 import { type DragRowProps, useDragReorder } from "./lib/useDragReorder";
@@ -188,6 +188,7 @@ export function TaskRow({
   onSelect,
   dimmed,
   dragProps,
+  showYear,
 }: {
   uid: string;
   task: Task;
@@ -196,11 +197,12 @@ export function TaskRow({
   onSelect: () => void;
   dimmed?: boolean;
   dragProps?: DragRowProps;
+  showYear?: boolean;
 }) {
   const overdue = isOverdue(task) && !task.completed;
   const metaParts = [
     list.title,
-    task.date ? formatDate(task.date) : null,
+    task.date ? (showYear ? formatDisplayDate(task.date) : formatDate(task.date)) : null,
     task.time ? formatTime(task.time) : null,
     task.subtasks.length ? `${task.subtasks.length} Subtask${task.subtasks.length === 1 ? "" : "s"}` : null,
   ].filter(Boolean);

@@ -26,6 +26,7 @@ export type MobileStage = "lists" | "tasks" | "detail";
 export type Screen =
   | { section: "lists"; detail: DetailMode }
   | { section: "today"; detail: DetailMode }
+  | { section: "upcoming"; detail: DetailMode }
   | { section: "settings"; activeSetting: SettingKey | null; activeTaskBehavior: TaskBehaviorKey | null }
   | { section: "account"; activeAccountAction: AccountKey | null }
   | { section: "add" };
@@ -37,7 +38,7 @@ export interface AppNavState {
 }
 
 export type AppNavAction =
-  | { type: "SELECT_SECTION"; section: "today" | "settings" | "account" | "add" }
+  | { type: "SELECT_SECTION"; section: "today" | "upcoming" | "settings" | "account" | "add" }
   | { type: "SELECT_LIST"; listId: string }
   | { type: "OPEN_TASK"; taskId: string }
   | { type: "OPEN_NEW_TASK" }
@@ -52,6 +53,13 @@ export type AppNavAction =
   | { type: "GO_BACK_FROM_DETAIL" }
   | { type: "GO_TO_MOBILE_LISTS" }
   | { type: "LISTS_LOADED"; firstListId: string | null };
+
+/** screens that list tasks and can open one in the detail pane */
+export function hasTaskDetail(
+  screen: Screen
+): screen is Extract<Screen, { section: "lists" | "today" | "upcoming" }> {
+  return screen.section === "lists" || screen.section === "today" || screen.section === "upcoming";
+}
 
 export const initialAppNavState: AppNavState = {
   selectedListId: null,
@@ -69,7 +77,9 @@ export function appNavReducer(state: AppNavState, action: AppNavAction): AppNavS
             ? { section: "account", activeAccountAction: null }
             : action.section === "add"
               ? { section: "add" }
-              : { section: "today", detail: { kind: "none" } };
+              : action.section === "upcoming"
+                ? { section: "upcoming", detail: { kind: "none" } }
+                : { section: "today", detail: { kind: "none" } };
       return { ...state, screen, mobileStage: "tasks" };
     }
 
@@ -82,7 +92,7 @@ export function appNavReducer(state: AppNavState, action: AppNavAction): AppNavS
       };
 
     case "OPEN_TASK":
-      if (state.screen.section !== "lists" && state.screen.section !== "today") {
+      if (!hasTaskDetail(state.screen)) {
         return state;
       }
       return {
@@ -92,13 +102,13 @@ export function appNavReducer(state: AppNavState, action: AppNavAction): AppNavS
       };
 
     case "OPEN_NEW_TASK":
-      if (state.screen.section !== "lists" && state.screen.section !== "today") {
+      if (!hasTaskDetail(state.screen)) {
         return state;
       }
       return { ...state, screen: { ...state.screen, detail: { kind: "new" } }, mobileStage: "detail" };
 
     case "TASK_CREATED":
-      if (state.screen.section !== "lists" && state.screen.section !== "today") {
+      if (!hasTaskDetail(state.screen)) {
         return state;
       }
       return { ...state, screen: { ...state.screen, detail: { kind: "edit", taskId: action.taskId } } };
@@ -161,7 +171,7 @@ export function appNavReducer(state: AppNavState, action: AppNavAction): AppNavS
 
     case "GO_BACK_FROM_DETAIL": {
       const { screen } = state;
-      if (screen.section === "lists" || screen.section === "today") {
+      if (hasTaskDetail(screen)) {
         return { ...state, screen: { ...screen, detail: { kind: "none" } }, mobileStage: "tasks" };
       }
       if (screen.section === "settings") {
@@ -189,7 +199,7 @@ export function appNavReducer(state: AppNavState, action: AppNavAction): AppNavS
 
 /** Whether the detail pane currently has real content, across every section. */
 export function isShowingDetail(screen: Screen): boolean {
-  if (screen.section === "lists" || screen.section === "today") {
+  if (hasTaskDetail(screen)) {
     return screen.detail.kind !== "none";
   }
   if (screen.section === "settings") {

@@ -1,5 +1,6 @@
 import { type KeyboardEvent, useState } from "react";
 import type { ReminderList } from "./lib/models";
+import { listEntries, UPCOMING_TITLE } from "./lib/listEntries";
 import { addList, reorderLists } from "./lib/store";
 import { useDragReorder } from "./lib/useDragReorder";
 import { DonateDialog } from "./DonateDialog";
@@ -62,13 +63,14 @@ const styles = {
   donateLabel: { fontSize: 19 },
 };
 
-type Section = "lists" | "today" | "settings" | "account" | "add";
+type Section = "lists" | "today" | "upcoming" | "settings" | "account" | "add";
 // Every nav button here selects a fixed section directly (never "lists" —
 // that only happens by picking an actual list, via onSelectList instead).
 type SelectableSection = Exclude<Section, "lists">;
 
 export function ListsPane({
   lists,
+  listOrder,
   selectedListId,
   onSelectList,
   section,
@@ -76,6 +78,7 @@ export function ListsPane({
   uid,
 }: {
   lists: ReminderList[];
+  listOrder: string[] | undefined;
   selectedListId: string | null;
   onSelectList: (id: string) => void;
   section: Section;
@@ -85,10 +88,12 @@ export function ListsPane({
   const [adding, setAdding] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [showDonateDialog, setShowDonateDialog] = useState(false);
+  // the upcoming row is placed through the same synced order as the lists
+  const entries = listEntries(lists, listOrder);
   const { getRowProps, getContainerProps } = useDragReorder(
-    lists,
-    (l) => l.id,
-    (reordered) => reorderLists(uid, reordered.map((l) => l.id))
+    entries,
+    (e) => e.id,
+    (reordered) => reorderLists(uid, reordered.map((e) => e.id))
   );
 
   async function submitNewList(e: KeyboardEvent<HTMLInputElement>) {
@@ -164,22 +169,24 @@ export function ListsPane({
           </button>
         </div>
 
-        {lists.map((list) => {
-          const rowProps = getRowProps(list.id);
+        {entries.map((entry) => {
+          const rowProps = getRowProps(entry.id);
+          const selected =
+            entry.kind === "upcoming" ? section === "upcoming" : section === "lists" && entry.id === selectedListId;
           return (
             <button
-              key={list.id}
+              key={entry.id}
               type="button"
               {...rowProps}
               style={{
                 ...styles.listRow,
                 ...rowProps.style,
-                textDecoration: section === "lists" && list.id === selectedListId ? "underline" : "none",
+                textDecoration: selected ? "underline" : "none",
                 textUnderlineOffset: 4,
               }}
-              onClick={() => onSelectList(list.id)}
+              onClick={() => (entry.kind === "upcoming" ? onSelectSection("upcoming") : onSelectList(entry.id))}
             >
-              {list.title}
+              {entry.kind === "upcoming" ? UPCOMING_TITLE : entry.list.title}
             </button>
           );
         })}
