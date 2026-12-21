@@ -173,6 +173,14 @@ export function ChevronDownIcon({ size = 14 }: { size?: number }) {
   );
 }
 
+export function NoteIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" role="img" aria-label="Has details" style={{ verticalAlign: -2 }}>
+      <path d="M4,9H36M4,20H36M4,31H19" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /** MaterialIcons "link" glyph, used for the linkified-title chip. */
 export function LinkIcon({ size = 13 }: { size?: number }) {
   return (

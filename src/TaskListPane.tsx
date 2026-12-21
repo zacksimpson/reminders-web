@@ -9,7 +9,7 @@ import { reorderTasks, toggleTask } from "./lib/store";
 import { BackButton } from "./BackButton";
 import { LinkifiedText } from "./LinkifiedText";
 import { ScrollPane } from "./ScrollPane";
-import { CheckboxIcon, OverdueAsteriskIcon, PlusIcon } from "./icons";
+import { CheckboxIcon, NoteIcon, OverdueAsteriskIcon, PlusIcon } from "./icons";
 
 const styles = {
   pane: { padding: "30px 52px 30px 24px" },
@@ -221,7 +221,15 @@ export function TaskRow({
         <div style={{ ...styles.title, textDecoration: selected ? "underline" : "none", textUnderlineOffset: 3 }}>
           <LinkifiedText text={task.title} />
         </div>
-        <div style={styles.meta}>{metaParts.join(" · ")}</div>
+        <div style={styles.meta}>
+          {metaParts.join(" · ")}
+          {task.notes && (
+            <>
+              {" · "}
+              <NoteIcon />
+            </>
+          )}
+        </div>
         {task.recurrence && <div style={styles.meta}>{formatRecurrence(task.recurrence)}</div>}
       </button>
     </div>

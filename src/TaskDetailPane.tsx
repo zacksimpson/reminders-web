@@ -21,6 +21,7 @@ import { BackButton } from "./BackButton";
 import { DatePicker } from "./DatePicker";
 import { Dropdown } from "./Dropdown";
 import { LinkifiedText } from "./LinkifiedText";
+import { NotesField } from "./NotesField";
 import { ScrollPane } from "./ScrollPane";
 import { TimeField } from "./TimeField";
 import { CheckboxIcon, ClearFieldIcon, DeleteIcon, PlusCircleIcon } from "./icons";
@@ -609,6 +610,12 @@ function EditTaskForm({
           />
         </div>
       )}
+
+      <NotesField
+        key={task.id}
+        value={task.notes ?? ""}
+        onSave={(notes) => updateTask(uid, task.id, { notes })}
+      />
 
       <button type="button" style={styles.deleteTaskAction} onClick={() => setConfirmingDelete(true)}>
         DELETE TASK

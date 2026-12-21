@@ -17,6 +17,8 @@ export interface Subtask {
   createdAt: number;
 }
 
+export const NOTES_MAX_LENGTH = 1000;
+
 export interface Task {
   id: string;
   title: string;
@@ -24,6 +26,7 @@ export interface Task {
   date?: string; // "YYYY-MM-DD"
   time?: string; // "HH:MM" 24h
   recurrence?: Recurrence;
+  notes?: string; // labeled "Details" in the UI
   subtasks: Subtask[];
   completed: boolean;
   completedAt?: number;

@@ -229,6 +229,7 @@ export async function toggleTask(uid: string, task: Task): Promise<void> {
       date: nextDate,
       time: task.time,
       recurrence: task.recurrence,
+      notes: task.notes,
       completed: false,
       createdAt: now,
       order: task.order,
@@ -307,6 +308,7 @@ type BackupTask = Pick<
   | "date"
   | "time"
   | "recurrence"
+  | "notes"
   | "subtasks"
   | "completed"
   | "completedAt"
