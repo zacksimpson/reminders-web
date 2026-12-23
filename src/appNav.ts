@@ -64,7 +64,7 @@ export function hasTaskDetail(
 export const initialAppNavState: AppNavState = {
   selectedListId: null,
   mobileStage: "lists",
-  screen: { section: "lists", detail: { kind: "none" } },
+  screen: { section: "today", detail: { kind: "none" } },
 };
 
 export function appNavReducer(state: AppNavState, action: AppNavAction): AppNavState {
